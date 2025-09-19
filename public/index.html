@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Downloader Pro</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.95);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        color: #2c3e50;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        font-weight: 700;
+      }
+
+      .header p {
+        color: #7f8c8d;
+        font-size: 1.1rem;
+      }
+
+      .input-group {
+        position: relative;
+        margin-bottom: 25px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-weight: 600;
+      }
+
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e1e8ed;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+      }
+
+      .input-group input:focus,
+      .input-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+      }
+
+      .url-input {
+        padding-right: 50px;
+      }
+
+      .validate-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .validate-btn:hover {
+        background: #5a67d8;
+        transform: translateY(-50%) scale(1.05);
+      }
+
+      .video-preview {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .video-info {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .thumbnail {
+        width: 120px;
+        height: 68px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+
+      .video-details h3 {
+        color: #2c3e50;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+      }
+
+      .video-details p {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+      }
+
+      .quality-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .quality-option {
+        background: white;
+        border: 2px solid #e1e8ed;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .quality-option:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+      }
+
+      .quality-option.selected {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+      }
+
+      .download-section {
+        margin-top: 20px;
+      }
+
+      .download-btn {
+        width: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .download-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .download-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .progress-container {
+        margin-top: 20px;
+        display: none;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e1e8ed;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .progress-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: #7f8c8d;
+      }
+
+      .success-message {
+        background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        margin-top: 20px;
+        display: none;
+        text-align: center;
+        font-weight: 600;
+        animation: slideIn 0.3s ease;
+      }
+
+      .error-message {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        margin-top: 20px;
+        display: none;
+        text-align: center;
+        font-weight: 600;
+        animation: slideIn 0.3s ease;
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffffff;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .path-input {
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+          margin: 20px;
+        }
+
+        .header h1 {
+          font-size: 2rem;
+        }
+
+        .video-info {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .quality-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>
+          <i class="fab fa-youtube" style="color: #ff0000"></i> YouTube
+          Downloader Pro
+        </h1>
+        <p>Fast, reliable video downloads with quality selection</p>
+      </div>
+
+      <div class="input-group">
+        <label for="videoUrl">YouTube Video URL</label>
+        <div style="position: relative">
+          <input
+            type="url"
+            id="videoUrl"
+            class="url-input"
+            placeholder="https://www.youtube.com/watch?v=..."
+            required
+          />
+          <button
+            aria-label="validate button"
+            type="button"
+            class="validate-btn"
+            onclick="validateUrl()"
+          >
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="downloadPath">Download Path (Optional)</label>
+        <input
+          type="text"
+          id="downloadPath"
+          class="path-input"
+          placeholder="C:\Users\YourName\Downloads"
+        />
+        <small
+          style="
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+          "
+        >
+          Leave empty to use default downloads folder
+        </small>
+      </div>
+
+      <div id="videoPreview" class="video-preview">
+        <div class="video-info">
+          <img id="thumbnail" class="thumbnail" src="" alt="Video thumbnail" />
+          <div class="video-details">
+            <h3 id="videoTitle">Video Title</h3>
+            <p id="videoDuration">Duration: 0:00</p>
+          </div>
+        </div>
+
+        <div class="quality-grid" id="qualityOptions">
+          <!-- Quality options will be populated here -->
+        </div>
+      </div>
+
+      <div class="download-section">
+        <button
+          id="downloadBtn"
+          class="download-btn"
+          onclick="startDownload()"
+          disabled
+        >
+          <i class="fas fa-download"></i>
+          Select Video Quality First
+        </button>
+      </div>
+
+      <div id="progressContainer" class="progress-container">
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="progress-info">
+          <span id="progressText">0%</span>
+          <span id="speedText">0 MB/s</span>
+        </div>
+      </div>
+
+      <div id="successMessage" class="success-message">
+        <i class="fas fa-check-circle"></i>
+        <span id="successText">Download completed successfully!</span>
+      </div>
+
+      <div id="errorMessage" class="error-message">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="errorText">An error occurred</span>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script>
+      const socket = io();
+      let selectedQuality = null;
+      let videoInfo = null;
+
+      socket.on("connect", () => {
+        console.log("Connected to server");
+      });
+
+      socket.on("progress", (data) => {
+        document.getElementById("progressFill").style.width =
+          data.progress + "%";
+        document.getElementById(
+          "progressText"
+        ).textContent = `${data.progress}% (${data.downloaded}/${data.total})`;
+        document.getElementById("speedText").textContent = data.speed;
+      });
+
+      socket.on("complete", (data) => {
+        hideProgress();
+        showSuccess(
+          `Download completed! File: ${data.filename} (${data.size})`
+        );
+        resetDownloadButton();
+      });
+
+      socket.on("error", (data) => {
+        hideProgress();
+        showError(data.message);
+        resetDownloadButton();
+      });
+
+      async function validateUrl() {
+        const urlInput = document.getElementById("videoUrl");
+        const url = urlInput.value.trim();
+
+        if (!url) {
+          showError("Please enter a YouTube URL");
+          return;
+        }
+
+        const validateBtn = document.querySelector(".validate-btn");
+        validateBtn.innerHTML = '<div class="spinner"></div>';
+        validateBtn.disabled = true;
+
+        try {
+          const response = await fetch("/api/video-info", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ url }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to fetch video info");
+          }
+
+          videoInfo = await response.json();
+          displayVideoPreview(videoInfo);
+        } catch (error) {
+          showError("Invalid YouTube URL or video not available");
+        } finally {
+          validateBtn.innerHTML = '<i class="fas fa-search"></i>';
+          validateBtn.disabled = false;
+        }
+      }
+
+      function displayVideoPreview(info) {
+        document.getElementById("thumbnail").src = info.thumbnail;
+        document.getElementById("videoTitle").textContent = info.title;
+        document.getElementById(
+          "videoDuration"
+        ).textContent = `Duration: ${formatDuration(info.duration)}`;
+
+        const qualityOptions = document.getElementById("qualityOptions");
+        qualityOptions.innerHTML = "";
+
+        info.formats.forEach((format) => {
+          const option = document.createElement("div");
+          option.className = "quality-option";
+          option.innerHTML = `
+                    <strong>${format.quality}</strong>
+                    <br>
+                    <small>${format.container}</small>
+                    <br>
+                    <small>${format.size}</small>
+                `;
+          option.onclick = () => selectQuality(format.itag, option);
+          qualityOptions.appendChild(option);
+        });
+
+        document.getElementById("videoPreview").style.display = "block";
+        hideMessages();
+      }
+
+      function selectQuality(quality, element) {
+        document
+          .querySelectorAll(".quality-option")
+          .forEach((opt) => opt.classList.remove("selected"));
+        element.classList.add("selected");
+        selectedQuality = quality;
+
+        const downloadBtn = document.getElementById("downloadBtn");
+        downloadBtn.disabled = false;
+        downloadBtn.innerHTML =
+          '<i class="fas fa-download"></i> Download Video';
+      }
+
+      async function startDownload() {
+        if (!selectedQuality || !videoInfo) {
+          showError("Please select a video quality");
+          return;
+        }
+
+        const url = document.getElementById("videoUrl").value;
+        const downloadPath = document
+          .getElementById("downloadPath")
+          .value.trim();
+
+        const downloadBtn = document.getElementById("downloadBtn");
+        downloadBtn.innerHTML =
+          '<div class="spinner"></div> Starting Download...';
+        downloadBtn.disabled = true;
+
+        showProgress();
+        hideMessages();
+
+        try {
+          const response = await fetch("/api/download", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Socket-ID": socket.id,
+            },
+            body: JSON.stringify({
+              url,
+              quality: selectedQuality,
+              outputPath: downloadPath || undefined,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Download request failed");
+          }
+
+          const result = await response.json();
+          console.log("Download started:", result);
+        } catch (error) {
+          hideProgress();
+          showError("Failed to start download");
+          resetDownloadButton();
+        }
+      }
+
+      function showProgress() {
+        document.getElementById("progressContainer").style.display = "block";
+      }
+
+      function hideProgress() {
+        document.getElementById("progressContainer").style.display = "none";
+      }
+
+      function showSuccess(message) {
+        const successDiv = document.getElementById("successMessage");
+        document.getElementById("successText").textContent = message;
+        successDiv.style.display = "block";
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+          successDiv.style.display = "none";
+        }, 5000);
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        document.getElementById("errorText").textContent = message;
+        errorDiv.style.display = "block";
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+          errorDiv.style.display = "none";
+        }, 5000);
+      }
+
+      function hideMessages() {
+        document.getElementById("successMessage").style.display = "none";
+        document.getElementById("errorMessage").style.display = "none";
+      }
+
+      function resetDownloadButton() {
+        const downloadBtn = document.getElementById("downloadBtn");
+        downloadBtn.innerHTML =
+          '<i class="fas fa-download"></i> Download Video';
+        downloadBtn.disabled = false;
+      }
+
+      function formatDuration(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+
+        if (hours > 0) {
+          return `${hours}:${minutes.toString().padStart(2, "0")}:${secs
+            .toString()
+            .padStart(2, "0")}`;
+        }
+        return `${minutes}:${secs.toString().padStart(2, "0")}`;
+      }
+
+      // Enter key support for URL input
+      document.getElementById("videoUrl").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          validateUrl();
+        }
+      });
+    </script>
+  </body>
+</html>
