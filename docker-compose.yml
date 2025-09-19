@@ -1,0 +1,55 @@
+version: "3.8"
+
+# ============================================
+# QUICK CONFIGURATION - Just change these values!
+# ============================================
+# PORT: Change "3000" to your desired port (e.g., "4000", "8080")
+# USERNAME: Change "YourUsername" to your actual system username
+# OS: Uncomment the volume line for your operating system
+# ============================================
+
+services:
+  youtube-downloader:
+    build: .
+    container_name: youtube-downloader-app
+    ports:
+      - "8082:3000" # 📝 Change both values to your desired port
+    volumes:
+      # 📝 CHOOSE YOUR OPERATING SYSTEM (uncomment one, comment others):
+
+      # ✅ Windows Users:
+      - "C:/Users/NexGen/Downloads:/usr/src/app/downloads"
+
+      # 🍎 macOS Users (uncomment this, comment Windows line):
+      # - "/Users/YourUsername/Downloads:/usr/src/app/downloads"
+
+      # 🐧 Linux Users (uncomment this, comment Windows line):
+      # - "/home/YourUsername/Downloads:/usr/src/app/downloads"
+
+      # 📁 Custom Path (uncomment and modify):
+      # - "/your/custom/path:/usr/src/app/downloads"
+
+    environment:
+      - NODE_ENV=production
+      - PORT=3000 # 📝 Change this to match the port above
+      - DOWNLOADS_PATH=/usr/src/app/downloads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"] # 📝 Change port here too
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - youtube-downloader-network
+
+networks:
+  youtube-downloader-network:
+    driver: bridge
+# Alternative: Named volume (uncomment if you prefer this over direct mounting)
+# volumes:
+#   youtube_downloads:
+#     driver: local
+#
+# Then replace the volume mount above with:
+# - youtube_downloads:/usr/src/app/downloads
